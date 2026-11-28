@@ -25,8 +25,8 @@
 #   拷贝对应版本的 exec fat jar。
 #
 # 用法：
-#   ./package.sh                   拷贝默认版本（0.2.2）
-#   ./package.sh --version 0.2.2    指定 release 版本
+#   ./package.sh                   拷贝默认版本（0.2.3）
+#   ./package.sh --version 0.2.3    指定 release 版本
 #   ./package.sh -h                查看帮助
 #
 set -euo pipefail
@@ -37,14 +37,14 @@ PLUGINS_DIR="${PLUGINS_DIR:-${SCRIPT_DIR}/../dsh-java-plugins}"
 DIST_DIR="${SCRIPT_DIR}/dist"
 PLUGINS="mysql oceanbase dameng mall"
 
-RELEASE_VERSION="${RELEASE_VERSION:-0.2.2}"
+RELEASE_VERSION="${RELEASE_VERSION:-0.2.3}"
 
 usage() {
   cat <<'EOF'
 Usage: ./package.sh [--version <x.y.z>]
 
 Options:
-  --version   指定 release 版本（默认 0.2.2）
+  --version   指定 release 版本（默认 0.2.3）
   -h, --help  显示本帮助
 
 说明：release 内不执行 Maven 构建，直接从 ../dsh-java/dsh-java-app/target
@@ -58,7 +58,7 @@ while [[ $# -gt 0 ]]; do
     --version)
       RELEASE_VERSION="${2:-}"
       if [[ -z "${RELEASE_VERSION}" ]]; then
-        echo "--version 需要版本号，例如：--version 0.2.2" >&2
+        echo "--version 需要版本号，例如：--version 0.2.3" >&2
         exit 1
       fi
       shift 2

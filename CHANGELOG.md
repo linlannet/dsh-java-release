@@ -3,6 +3,44 @@
 > 本文件记录 `dsh-java-release` 各次发版的变更。功能内容对应 `dsh-java` 仓库的版本基线，
 > 打包动作对应本仓库 `scripts/package-*.sh` 将 `../dsh-java`、`../dsh-java-plugins` 构件组装为 `dist/` 运行目录的过程。
 
+## 版本号：0.2.3
+
+- 更新日期：2026-12-12
+- 基线构件：`dsh-java` 0.2.3 exec 构件（对标参考源 `dsh-v0.2.3-alpha.4`，`da0d984253`）
+- 详情：`../dsh-java/docs/spec/0.2.3/release-v0.2.3-development-notes.md`
+
+### 新增
+
+- **平台能力对齐（alpha.2 → alpha.4）**：
+  - 统一错误体系 `HarnessError`/`ToolArgsError`/`TerminalError`，保留 `error.name`/`error.code` 结构化失败；新增 `CUA_*`、`BROWSER_*`、`WORKTREE_NOT_GIT_REPO`、`RALPH_LOOP_*`、`HOOK_BLOCKED`、`MCP_RECONNECT_EXHAUSTED`、`CLEANUP_FAILED` 等错误码。
+  - 新增 `WorktreeArchiveCleaner` 归档清理、`EnterWorktreeTool` 正式工具、`WorkspaceWritePolicy` 写入边界、`RuntimeContextSnapshot` 快照、`SessionStatus/ReadState/ReadingRegistry` 运行与阅读状态、`CompactionSummaryProjection` 压缩摘要投影与 `SessionHandle` 冷会话只读访问。
+  - Office 工具化：`document_render`/`document_convert`/`document_recalculate`，`OfficeSkill` 收敛为单技能；`CuaTool`/`CuaRunCodeTool`、`PtcProgramOutput.inspect(...)`；`ActionCardParser` 解析 `action-card` 代码块。
+  - 插件 bundle 更新（`PluginBundleInfo`/`PluginBundleUpdateService`）与基础 bundle 的 `upstream-skills` 固定元数据；LLM 重试策略与错误分类。
+- **连接器套件（Connector）**：
+  - 领域层新增 `ConnectorAccountRegistry`/`ConnectorAccountService`/`IConnectorAccountPort`/`IConnectorTokenCache`/`ConnectorAssessmentCatalog`；REST `/api/harness/connectors/*` 提供评估目录、账号状态、connect/OAuth 回调/disconnect/refresh，只交换状态与回调参数，不交换令牌。
+  - Provider 插件 `dsh-connector-providers`：飞书/企业微信/钉钉常驻注册，Notion/Linear 按凭据注册；Notion 支持远端吊销、Linear 仅本地清理；统一 AES-GCM 加密令牌缓存；评估目录覆盖 7 个连接器。
+  - Notion/Linear 补齐 OAuth2 `refresh_token` 续期（含轮换与明确 `REFRESH_UNSUPPORTED`）；`ConnectorMcpBridge` 在账号 CONNECTED 时以 Bearer 令牌连接 hosted MCP server（`mcp.notion.com` / `mcp.linear.app`），把远端工具注册进共享工具目录，断开/过期/失败时撤销，启动时恢复。令牌不进入状态 DTO、日志或 SSE 事件。
+- **移动端与设备凭据**：企业身份 `EmisIdentityDTO`；小程序登录 `IMiniAppApi`；`IDeviceApi` 新增移动访问开关，设备 DTO 统一 `*DTO` 后缀；设备凭据聚合仅保存 Token 的 SHA-256 摘要。
+- **alpha.4 增量**：`SessionForkService` 新增 inclusive event seq fork 重载（父前缀取序号 ≤ seq 的事件）；`ToolEnvironmentSupport` 与 `ToolDefinition.environmentMode()`（触本机内置工具显式 BOUND，纯目录元数据）；压缩摘要交接提示保留未决工具调用、续跑锚点与上下文边界；`ToolDeclarationGuard` 跳过 `__proto__`/`constructor`/`prototype` 工具声明。
+
+### 变更 / 优化
+
+- 工具目录声明与模型可见 `ToolSchema` 解耦：environmentMode 只进目录，注册/执行行为零变化。
+- 连接器账号状态变更以监听器通知桥接器，单个监听器异常隔离，不影响账号操作。
+- 设计文件版本化归档：已移除插件留存的 15 份 design/spec/tasks 拷贝至 `../dsh-java/docs/spec/0.2.0|0.2.2/codeartsdoer/` 保留。
+
+### 修复
+
+- 请求头工具声明反序列化与目录解析的原型键污染风险：`ToolDeclarationGuard` 统一过滤并记审计日志。
+- Notion/Linear 令牌到期无刷新：补齐 refresh_token 流程，避免过期后只能重新授权。
+- MCP 工具在连接器重启/重新授权后缺失：桥接器按账号状态恢复与幂等注册。
+
+### 工程 / 打包
+
+- `../dsh-java` 全量 `mvn clean package` BUILD SUCCESS，12 个 reactor 模块全绿，2290 个测试（0 failure / 0 error / 3 skipped），产物 `dsh-java-app-0.2.3-exec.jar`（79M）。
+- 未新增 Maven 模块、第三方依赖或数据库表；状态持久化、移动端/多实例共享等 14 项仍为明确延期项。
+- 打包动作沿用 `scripts/package-*.sh`：从 `../dsh-java`、`../dsh-java-plugins` 收集 0.2.3 exec 构件重建 `dist/` 运行目录，`dist/dsh-java-app.jar` 与根目录缓存同步。
+
 ## 版本号：0.2.2
 
 - 更新日期：2026-11-06

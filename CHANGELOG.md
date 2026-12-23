@@ -3,6 +3,22 @@
 > 本文件记录 `dsh-java-release` 各次发版的变更。功能内容对应 `dsh-java` 仓库的版本基线，
 > 打包动作对应本仓库 `scripts/package-*.sh` 将 `../dsh-java`、`../dsh-java-plugins` 构件组装为 `dist/` 运行目录的过程。
 
+## 版本号：0.3.0
+
+- 更新日期：2026-12-23
+- 基线构件：`dsh-java` 0.3.0 exec 构件与 `dsh-java-plugins` 0.3.0 插件构件（对标参考源 `dsh-v0.3.0-rc.4`，`9e7a095561`）
+- 详情：`../dsh-java/docs/0.3.0/`（spec / design / tasks / collaboration）与 `../dsh-rust/docs/0.3.0/`
+
+### 新增 / 变更
+
+- **版本联动（六仓统一 0.2.3 → 0.3.0）**：`package.sh` 默认版本与示例改为 `0.3.0`；`dsh-java-app.jar`、`apps/*-app.jar`、`plugins/*-plugin.jar` 与 `plugins/sample-tools-plugin.jar` 重建并更新为 0.3.0 构件
+- **内核对齐（dsh-java 4 项）**：Session fork 仅基于已存储事件（`INVALID_BOUNDARY` / `SESSION_FORK_PREFIX_NOT_PERSISTED` / `SESSION_FORK_PREFIX_MISMATCH`）、阻塞式提问超时（`BAD_TIMEOUT`/`ASK_TIMED_OUT`、`timeoutMs`、hold/watch、迟到拒绝）、PTC `disableNodeApi`、默认 `behavior:progress-updates` 进度更新提示段
+- **跨仓协同**：与 dsh-rust 0.3.0（提问超时、进度更新提示）完成对账与双运行时冒烟；契约版本保持 `1.0.0`，既有端点/DTO/SSE 未变
+
+### 验证
+
+- `dsh-java` 全量 `mvn clean install`（测试全绿）产出 `dsh-java-app-0.3.0-exec.jar`；`dsh-java-plugins` 全量 `mvn clean package` 产出四个 plugin/app 0.3.0 构件；`./package.sh` 收集校验通过
+
 ## 版本号：0.2.3
 
 - 更新日期：2026-12-12
